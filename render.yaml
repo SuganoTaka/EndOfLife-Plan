@@ -1,0 +1,36 @@
+# Render.com デプロイ設定
+# 静的サイト（ビルド不要）。GitHub連携後、Renderの「Blueprint」からこのファイルを指定すると
+# 自動でデプロイされます。
+services:
+  - type: web
+    name: shukatsu-handbook
+    runtime: static
+    # サイト一式は shukatsu-handbook/ 配下のみ。ビルド工程は不要です。
+    staticPublishPath: .
+    pullRequestPreviewsEnabled: true
+    headers:
+      # アセットは長めにキャッシュ（ファイル名変更時はRenderが再配信）
+      - path: /css/*
+        name: Cache-Control
+        value: public, max-age=86400
+      - path: /js/*
+        name: Cache-Control
+        value: public, max-age=86400
+      - path: /favicon.png
+        name: Cache-Control
+        value: public, max-age=604800
+      - path: /apple-touch-icon.png
+        name: Cache-Control
+        value: public, max-age=604800
+      # HTMLは常に最新を取得
+      - path: /*
+        name: Cache-Control
+        value: no-cache
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+    # 静的サイトは / へのアクセスで自動的に index.html を返します（追加ルート不要）
+    routes: []
